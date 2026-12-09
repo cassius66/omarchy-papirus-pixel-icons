@@ -1,0 +1,43 @@
+#!/bin/bash
+#
+# An Omarchy theme-set hook: after each theme switch, set the GTK and Qt icon
+# theme back to Papirus-Pixel, so folders and file types inside apps keep it.
+# Omarchy sets both to Adwaita on every switch and has no setting that keeps
+# another icon theme. This is all the hook does.
+#
+# It does nothing unless the full theme is linked into ~/.local/share/icons.
+#
+# Install, with the full theme:
+#   rm -rf ~/.local/share/icons/Papirus-Pixel
+#   cp -rs ~/.config/omarchy/icons/papirus-pixel/Papirus-Pixel ~/.local/share/icons/
+#   omarchy hook install theme-set ~/.config/omarchy/icons/papirus-pixel/pixel/papirus-pixel-theme-set
+#   bash ~/.config/omarchy/hooks/theme-set.d/papirus-pixel-theme-set
+#
+# Remove:
+#   rm -f ~/.config/omarchy/hooks/theme-set.d/papirus-pixel-theme-set
+#   rm -rf ~/.local/share/icons/Papirus-Pixel
+#   omarchy-theme-set-gnome && omarchy-theme-set-qt
+
+ICON_THEME=Papirus-Pixel
+
+[[ -f ${XDG_DATA_HOME:-$HOME/.local/share}/icons/$ICON_THEME/index.theme ]] || exit 0
+
+# GTK, as omarchy-theme-set-gnome sets it. gsettings needs the user's session.
+if [[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]] &&
+  [[ $(gsettings get org.gnome.desktop.interface icon-theme) != "'$ICON_THEME'" ]]; then
+  gsettings set org.gnome.desktop.interface icon-theme "$ICON_THEME"
+fi
+
+# Qt, as omarchy-theme-set-qt sets it: only the icon theme key, written
+# through a dotfiles symlink rather than replacing it.
+config="${XDG_CONFIG_HOME:-$HOME/.config}/qtengine/config.json"
+if [[ -f $config ]] && command -v jq >/dev/null &&
+  [[ $(jq -r '.theme.iconTheme // empty' "$config") != "$ICON_THEME" ]]; then
+  config=$(realpath "$config")
+  if jq --arg icon_theme "$ICON_THEME" '.theme.iconTheme = $icon_theme' "$config" >"$config.papirus-pixel-tmp"; then
+    mv "$config.papirus-pixel-tmp" "$config"
+  else
+    rm -f "$config.papirus-pixel-tmp"
+    exit 1
+  fi
+fi

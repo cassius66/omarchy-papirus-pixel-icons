@@ -1,0 +1,86 @@
+#!/bin/bash
+#
+# Build Papirus-Pixel from the Papirus commit pinned in pixel/papirus.lock:
+# fetch that commit into a cache outside the repository, check it, draw the
+# theme and the Omarchy set, and draw preview.png.
+#
+# Usage: pixel/build [-j N]
+#
+# Needs git, python3, rsvg-convert, and Omarchy's omarchy-icons-preview with
+# ImageMagick for the preview. The same inputs give the same files: after a
+# build, `git status` shows only what the inputs changed.
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+lock() {
+  local value
+  value=$(awk -v k="$1" '$1 == k { print $2 }' pixel/papirus.lock)
+  if [[ -z $value ]]; then
+    echo "pixel/papirus.lock has no $1" >&2
+    exit 1
+  fi
+  printf '%s\n' "$value"
+}
+
+url=$(lock url)
+tag=$(lock tag)
+commit=$(lock commit)
+if [[ ! $commit =~ ^[0-9a-f]{40}$ ]]; then
+  echo "pixel/papirus.lock: commit must be a full 40 character id" >&2
+  exit 1
+fi
+
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy-papirus-pixel"
+papirus="$cache/papirus-$commit"
+
+if [[ ! -d $papirus/.git ]]; then
+  echo "Fetching Papirus $tag ($commit)"
+  mkdir -p "$cache"
+  tmp=$(mktemp -d "$cache/.fetch.XXXXXX")
+  trap 'rm -rf "$tmp"' EXIT
+  git init -q "$tmp/papirus"
+  git -C "$tmp/papirus" fetch -q --depth 1 "$url" "$commit"
+  git -C "$tmp/papirus" -c advice.detachedHead=false checkout -q FETCH_HEAD
+  mv "$tmp/papirus" "$papirus"
+fi
+
+# The cache is used only if it is exactly the pinned commit, untouched.
+if [[ $(git -C "$papirus" rev-parse HEAD) != "$commit" ]]; then
+  echo "$papirus is not at $commit; remove it and build again" >&2
+  exit 1
+fi
+if [[ -n $(git -C "$papirus" status --porcelain) ]]; then
+  echo "$papirus has local changes; remove it and build again" >&2
+  exit 1
+fi
+
+# Another renderer or Python version may draw other pixels. That is allowed,
+# but it is a re-render: say so, and let `git status` show what changed.
+version() {
+  case $1 in
+    rsvg-convert) rsvg-convert --version | awk 'NR == 1 { print $3 }' ;;
+    python) python3 --version | awk '{ print $2 }' ;;
+    magick) magick --version | awk 'NR == 1 { print $3 }' ;;
+  esac
+}
+for tool in rsvg-convert python magick; do
+  have=$(version "$tool" 2>/dev/null || true)
+  want=$(lock "$tool")
+  if [[ $have != "$want" ]]; then
+    echo "warning: $tool is ${have:-missing}, the lock says $want; the icons may change" >&2
+  fi
+done
+
+python3 pixel/papirus-pixel.py "$@" "$papirus"
+
+# Drawn in a fixed built-in theme, the one Omarchy draws its own set previews
+# in, so the picture does not depend on the builder's theme.
+preview_theme="${OMARCHY_PATH:-/usr/share/omarchy}/themes/tokyo-night"
+if ! command -v omarchy-icons-preview >/dev/null; then
+  echo "omarchy-icons-preview not found; preview.png not drawn" >&2
+  exit 1
+fi
+omarchy-icons-preview . preview.png "$preview_theme"
+echo "preview.png drawn"

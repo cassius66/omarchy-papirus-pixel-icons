@@ -1,0 +1,55 @@
+# Icon names that apps ask for but Papirus does not draw, each followed by the
+# Papirus icon that papirus-pixel.py links it to. A name Papirus later adds is
+# left alone, so its own drawing wins.
+#
+# The rule: a brand's logo points at the same brand under Papirus's name, or
+# at nothing, so the app shows its own icon. A generic object points at a
+# generic Papirus icon for the same job.
+#
+# name                          Papirus icon
+
+# brands, under Papirus's name
+com.notion.app.desktop.notion   notion
+docker                          docker-desktop
+microsoft-excel                 ms-excel
+microsoft-onedrive              ms-onedrive
+microsoft-outlook               ms-outlook
+microsoft-powerpoint            ms-powerpoint
+microsoft-teams                 teams
+microsoft-word                  ms-word
+omarchy-discord                 discord
+omarchy-spotify                 spotify
+windows                         distributor-logo-windows
+xbox-cloud-gaming               xbox
+zoom                            Zoom
+brave-origin                    brave-browser
+ardour9                         ardour8
+java27-openjdk                  java25-openjdk
+google-messages                 AndroidMessages
+
+# Omarchy's own apps and unbranded apps, to a generic icon for the same job
+application-x-executable        application-default-icon
+folio                           system-file-manager
+plain                           accessories-text-editor
+omawrite                        accessories-text-editor
+omaview                         multimedia-photo-viewer
+omacalc                         accessories-calculator
+omacut                          applications-multimedia
+omasnap                         accessories-screenshot
+hype                            applications-office
+signed                          applications-office
+monologue                       audio-recorder
+superwhisper                    audio-recorder
+omarchy-browser                 web-browser
+omarchy-terminal                utilities-terminal
+omarchy-game-vibes              applications-games
+cards                           applications-games
+checkmate                       chess
+cliamp                          multimedia-audio-player
+flowtunes                       multimedia-audio-player
+disktree                        disk-usage-analyzer
+aether                          preferences-desktop-theme
+fantasi                         preferences-desktop-wallpaper
+gliff                           preferences-desktop-display
+# imv, as Omarchy installs it: its imv.desktop sets Icon=imv
+imv                             multimedia-photo-viewer

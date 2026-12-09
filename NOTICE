@@ -1,0 +1,51 @@
+Papirus-Pixel for Omarchy
+
+Unofficial. Not affiliated with or endorsed by the Papirus Development Team
+or by Omarchy.
+
+Modified from the Papirus icon theme by the Papirus Development Team,
+https://github.com/PapirusDevelopmentTeam/papirus-icon-theme
+at tag 20260801, commit 5f8b701d7521e27b4859d7e4f9b0da4c423c036c.
+Modified by cassius66, 2026-12-08.
+
+What changed
+
+  Every color icon of Papirus-Dark is redrawn by pixel/papirus-pixel.py. It
+  renders the Papirus drawing, removes translucent shadow and highlight
+  layers, snaps it to a pixel grid and recolors it to the 16 colors of the
+  Sweetie 16 palette. Applications, places, mime types, devices and
+  categories are drawn on a 24 by 24 grid with a 1 pixel outline, from the
+  largest Papirus drawing, and that one drawing serves every size from 24 px
+  up. Other icons, and every icon below 24 px, are drawn on a grid of their
+  own size.
+
+  The 16 and 22 px application and device folders are renamed apps-16,
+  devices-16, apps-22 and devices-22. Symbolic, panel and animation icons
+  are left out and inherited from Papirus-Dark.
+
+  pixel/aliases.txt links names Papirus does not draw to a Papirus icon.
+  The icons at the top of this repository are copies of Papirus-Pixel
+  drawings, one for each Omarchy icon name in pixel/omarchy-names.txt that
+  Papirus-Pixel covers.
+
+License
+
+  GPL-3.0, as Papirus. See LICENSE. AUTHORS is Papirus's, unchanged: it
+  credits the Papirus authors and the themes Papirus builds on, among them
+  Paper Icon Theme by Sam Hewitt (CC-BY-SA-4.0).
+
+Source
+
+  The icons are generated. Their source is this repository (the generator,
+  aliases, name list, lock and build script in pixel/) together with Papirus
+  at the commit above. A copy of that Papirus source is attached to this
+  repository's release papirus-20260801.
+
+Logos
+
+  Every logo in this icon theme is owned by its trademark holder. The logos
+  come from Papirus, recolored and simplified to a pixel grid here; no
+  trademark holder approved them, and their presence does not mean any
+  trademark holder supports this work. A trademark holder or application
+  owner who disapproves of the icon for their application can open an issue
+  in this repository, and the icon will be removed.

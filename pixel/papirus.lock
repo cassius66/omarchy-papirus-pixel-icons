@@ -1,0 +1,17 @@
+# The Papirus source the icons are drawn from. pixel/build fetches this
+# commit and refuses any other.
+url https://github.com/PapirusDevelopmentTeam/papirus-icon-theme
+tag 20260801
+commit 5f8b701d7521e27b4859d7e4f9b0da4c423c036c
+
+# sha256 of GitHub's archive of the tag, as downloaded when it was pinned
+# (archive/refs/tags/20260801.tar.gz, 33053628 bytes). GitHub may compress
+# archives differently later, so the build checks the commit, not this.
+archive-sha256 646f622e9e7e9e65eef9d0ab58999d4920ddb33d98e6a75232627cfe3bd508f9
+
+# The tools the committed icons were drawn with. Another version may draw
+# other pixels; pixel/build warns when they differ, and pixel/check then shows
+# what changed.
+rsvg-convert 2.63.4
+python 3.15.3
+magick 7.1.2-36
